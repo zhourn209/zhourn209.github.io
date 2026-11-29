@@ -3,13 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Color Calendar - Gist 同步版</title>
+    <title>Color Calendar</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
         
         body {
             font-family: 'Noto Sans SC', sans-serif;
@@ -20,25 +18,15 @@
             min-height: 100vh;
             color: #e0e0e0;
             margin: 0;
-            padding: 16px;
+            padding: 24px;
         }
         
-        @media (min-width: 768px) {
-            body {
-                padding: 32px;
-            }
-        }
+        .container { max-width: 1400px; margin: 0 auto; }
         
         .calendar-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 4px;
-        }
-        
-        @media (min-width: 640px) {
-            .calendar-grid {
-                gap: 6px;
-            }
+            gap: 6px;
         }
         
         .day-cell {
@@ -50,19 +38,13 @@
             background: #141414;
             border: 1px solid #2a2a2a;
             font-weight: 800;
-            font-size: 0.85rem;
+            font-size: 1rem;
             text-shadow: 0 1px 3px rgba(0,0,0,0.9);
-            border-radius: 6px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-        
-        @media (min-width: 640px) {
-            .day-cell {
-                font-size: 0.95rem;
-                border-radius: 8px;
-            }
+            min-height: 40px;
         }
         
         .day-cell:hover {
@@ -78,38 +60,21 @@
             cursor: default;
         }
         
-        .day-cell.empty:hover {
-            transform: none;
-            box-shadow: none;
-        }
+        .day-cell.empty:hover { transform: none; box-shadow: none; }
         
         .color-dot {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: 2px solid transparent;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            width: 36px; height: 36px; border-radius: 50%;
+            cursor: pointer; transition: all 0.2s;
+            border: 3px solid transparent;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
             flex-shrink: 0;
         }
         
-        @media (min-width: 640px) {
-            .color-dot {
-                width: 32px;
-                height: 32px;
-                border: 3px solid transparent;
-            }
-        }
-        
-        .color-dot:hover {
-            transform: scale(1.15);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-        }
+        .color-dot:hover { transform: scale(1.15); box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
         
         .color-dot.selected {
             border-color: #ffffff;
-            box-shadow: 0 0 0 2px #6366f1, 0 4px 12px rgba(0,0,0,0.5);
+            box-shadow: 0 0 0 3px #6366f1, 0 4px 12px rgba(0,0,0,0.5);
         }
         
         .glass-panel {
@@ -118,380 +83,460 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             border-radius: 16px;
+            padding: 24px;
         }
         
         .month-card {
             background: #141414;
-            border-radius: 12px;
+            border-radius: 16px;
             border: 1px solid #252525;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
             overflow: hidden;
-            padding: 12px;
+            transition: all 0.3s ease;
         }
         
-        @media (min-width: 640px) {
-            .month-card {
-                border-radius: 16px;
-                padding: 16px;
-            }
+        .month-card.collapsed {
+            padding: 0;
+        }
+        
+        .month-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .month-header:hover { background: rgba(255,255,255,0.03); }
+        
+        .month-body {
+            padding: 0 20px 20px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .month-body.collapsed {
+            max-height: 0;
+            padding: 0 20px;
+            opacity: 0;
         }
         
         .settings-btn {
-            background: #1f1f1f;
-            color: #e0e0e0;
-            border: 1px solid #333;
-            transition: all 0.2s;
-            font-weight: 700;
+            background: #1f1f1f; color: #e0e0e0;
+            border: 1px solid #333; transition: all 0.2s;
+            font-weight: 700; padding: 10px 20px;
+            border-radius: 8px; display: flex;
+            align-items: center; gap: 8px;
         }
         
-        .settings-btn:hover {
-            background: #2a2a2a;
-            border-color: #444;
-            transform: translateY(-1px);
-        }
-        
-        .settings-btn.active {
-            background: #6366f1;
-            border-color: #6366f1;
-            color: white;
-        }
+        .settings-btn:hover { background: #2a2a2a; border-color: #444; transform: translateY(-1px); }
+        .settings-btn.active { background: #6366f1; border-color: #6366f1; color: white; }
         
         .action-btn {
-            background: #2d2d30;
-            color: #e0e0e0;
-            border: 1px solid #404040;
-            transition: all 0.2s;
-            font-weight: 700;
-            font-size: 0.875rem;
+            background: #2d2d30; color: #e0e0e0;
+            border: 1px solid #404040; transition: all 0.2s;
+            font-weight: 700; font-size: 0.9rem;
+            padding: 10px 20px; border-radius: 8px;
+            display: inline-flex; align-items: center; gap: 8px;
+            cursor: pointer;
         }
         
-        .action-btn:hover {
-            background: #3d3d42;
-            border-color: #505050;
-            transform: translateY(-1px);
-        }
+        .action-btn:hover { background: #3d3d42; border-color: #505050; transform: translateY(-1px); }
+        .action-btn.primary { background: #6366f1; border-color: #6366f1; color: white; }
+        .action-btn.primary:hover { background: #4f46e5; }
+        .action-btn.success { background: #059669; border-color: #059669; color: white; }
+        .action-btn.success:hover { background: #047857; }
         
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
         
-        .animate-in {
-            animation: fadeIn 0.5s ease-out forwards;
-        }
+        .animate-in { animation: fadeIn 0.5s ease-out forwards; }
         
         .weekday-header {
-            font-weight: 900;
-            font-size: 0.7rem;
-            color: #555;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            text-align: center;
-            padding: 4px 0;
-        }
-        
-        @media (min-width: 640px) {
-            .weekday-header {
-                font-size: 0.75rem;
-                letter-spacing: 0.08em;
-            }
+            font-weight: 900; font-size: 0.8rem; color: #555;
+            text-transform: uppercase; letter-spacing: 0.1em;
+            text-align: center; padding: 8px 0;
         }
         
         .month-title {
-            font-weight: 900;
-            font-size: 1.25rem;
+            font-weight: 900; font-size: 1.5rem;
             letter-spacing: -0.02em;
             background: linear-gradient(135deg, #fff 0%, #888 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         
-        @media (min-width: 640px) {
-            .month-title {
-                font-size: 1.5rem;
-            }
+        .month-title-small {
+            font-weight: 800; font-size: 1.1rem;
+            color: #666;
         }
         
         input[type="text"], input[type="password"] {
-            background: #0a0a0a;
-            border: 1px solid #333;
-            color: #e0e0e0;
-            font-weight: 600;
-            font-size: 0.9rem;
-            padding: 8px 12px;
-            border-radius: 8px;
-            width: 100%;
+            background: #0a0a0a; border: 1px solid #333;
+            color: #e0e0e0; font-weight: 600;
+            font-size: 0.95rem; padding: 10px 16px;
+            border-radius: 8px; width: 100%; min-width: 200px;
         }
         
         input[type="text"]:focus, input[type="password"]:focus {
-            border-color: #6366f1;
-            outline: none;
+            border-color: #6366f1; outline: none;
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
         }
         
         .btn-primary {
-            background: #6366f1;
-            color: white;
-            font-weight: 800;
-            border: none;
-            transition: all 0.2s;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.875rem;
+            background: #6366f1; color: white; font-weight: 800;
+            border: none; transition: all 0.2s;
+            padding: 10px 24px; border-radius: 8px;
+            font-size: 0.9rem; display: inline-flex;
+            align-items: center; gap: 8px; cursor: pointer;
         }
         
-        .btn-primary:hover {
-            background: #4f46e5;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
-        }
+        .btn-primary:hover { background: #4f46e5; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35); }
         
         .btn-secondary {
-            background: #1f1f1f;
-            color: #e0e0e0;
-            border: 1px solid #333;
-            font-weight: 700;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.875rem;
-            transition: all 0.2s;
+            background: #1f1f1f; color: #e0e0e0;
+            border: 1px solid #333; font-weight: 700;
+            padding: 10px 24px; border-radius: 8px;
+            font-size: 0.9rem; transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 8px;
+            cursor: pointer;
         }
         
-        .btn-secondary:hover {
-            background: #2a2a2a;
-            border-color: #444;
-        }
+        .btn-secondary:hover { background: #2a2a2a; border-color: #444; }
         
         .btn-danger {
-            background: rgba(220, 38, 38, 0.1);
-            color: #ef4444;
+            background: rgba(220, 38, 38, 0.1); color: #ef4444;
             border: 1px solid rgba(220, 38, 38, 0.2);
-            font-weight: 800;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.875rem;
-            transition: all 0.2s;
+            font-weight: 800; padding: 10px 24px;
+            border-radius: 8px; font-size: 0.9rem;
+            transition: all 0.2s; display: inline-flex;
+            align-items: center; gap: 8px; cursor: pointer;
         }
         
-        .btn-danger:hover {
-            background: rgba(220, 38, 38, 0.2);
-            border-color: rgba(220, 38, 38, 0.3);
-        }
+        .btn-danger:hover { background: rgba(220, 38, 38, 0.2); border-color: rgba(220, 38, 38, 0.3); }
         
         .stat-card {
-            background: #141414;
-            border: 1px solid #252525;
-            font-weight: 800;
-            padding: 12px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
+            background: #141414; border: 1px solid #252525;
+            font-weight: 800; padding: 12px 16px;
+            border-radius: 12px; display: flex;
+            align-items: center; gap: 10px;
         }
         
         .marked-indicator {
-            position: absolute;
-            top: 2px;
-            right: 2px;
-            width: 5px;
-            height: 5px;
+            position: absolute; top: 3px; right: 3px;
+            width: 6px; height: 6px;
             background: rgba(255,255,255,0.95);
-            border-radius: 50%;
-            box-shadow: 0 0 3px rgba(0,0,0,0.5);
+            border-radius: 50%; box-shadow: 0 0 4px rgba(0,0,0,0.5);
         }
         
         .gist-id-display {
             font-family: 'Courier New', monospace;
-            background: #0a0a0a;
-            padding: 4px 10px;
-            border-radius: 6px;
-            border: 1px solid #333;
-            color: #6366f1;
-            font-weight: 700;
-            font-size: 0.875rem;
+            background: #0a0a0a; padding: 6px 12px;
+            border-radius: 6px; border: 1px solid #333;
+            color: #6366f1; font-weight: 700; font-size: 0.9rem;
         }
         
         .mode-btn {
-            padding: 6px 16px;
-            border-radius: 6px;
-            font-size: 0.875rem;
-            font-weight: 700;
-            transition: all 0.2s;
-            background: #1f1f1f;
-            color: #888;
-            border: 1px solid #333;
+            padding: 8px 20px; border-radius: 6px;
+            font-size: 0.9rem; font-weight: 700;
+            transition: all 0.2s; background: #1f1f1f;
+            color: #888; border: 1px solid #333; cursor: pointer;
         }
         
-        .mode-btn.active {
-            background: #6366f1;
-            color: white;
-            border-color: #6366f1;
-        }
+        .mode-btn.active { background: #6366f1; color: white; border-color: #6366f1; }
         
         .settings-panel {
-            max-height: 0;
-            overflow: hidden;
+            max-height: 0; overflow: hidden;
             transition: max-height 0.3s ease-out;
         }
         
         .settings-panel.open {
-            max-height: 800px;
+            max-height: 1200px;
             transition: max-height 0.5s ease-in;
         }
         
-        .color-palette-container {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        
-        @media (min-width: 640px) {
-            .color-palette-container {
-                gap: 12px;
-            }
-        }
+        .color-palette-container { display: flex; gap: 12px; flex-wrap: wrap; }
         
         .section-title {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: #666;
-            font-weight: 800;
-            margin-bottom: 8px;
+            font-size: 0.75rem; text-transform: uppercase;
+            letter-spacing: 0.1em; color: #666;
+            font-weight: 800; margin-bottom: 12px;
         }
         
         .current-gist-bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 8px 12px;
+            display: flex; align-items: center; gap: 16px;
+            padding: 12px 16px;
             background: rgba(99, 102, 241, 0.1);
             border: 1px solid rgba(99, 102, 241, 0.2);
             border-radius: 8px;
-            font-size: 0.875rem;
         }
+        
+        .form-row {
+            display: flex; align-items: center;
+            gap: 16px; margin-bottom: 12px;
+        }
+        
+        .form-label {
+            min-width: 100px; text-align: right;
+            font-size: 0.9rem; color: #888; font-weight: 600;
+        }
+        
+        .form-input { flex: 1; max-width: 400px; }
+        
+        .year-nav {
+            display: flex; align-items: center; gap: 16px;
+        }
+        
+        .year-btn {
+            width: 40px; height: 40px;
+            border-radius: 10px; background: #1f1f1f;
+            border: 1px solid #333; color: #e0e0e0;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s;
+            font-weight: 800; font-size: 1.2rem;
+        }
+        
+        .year-btn:hover { background: #2a2a2a; border-color: #444; transform: scale(1.05); }
+        
+        .year-display {
+            font-size: 2rem; font-weight: 900;
+            color: #fff; min-width: 120px;
+            text-align: center; letter-spacing: -0.02em;
+        }
+        
+        .expand-toggle {
+            font-size: 0.8rem; color: #666;
+            font-weight: 700; cursor: pointer;
+            transition: color 0.2s; user-select: none;
+        }
+        
+        .expand-toggle:hover { color: #aaa; }
+        
+        .chevron {
+            transition: transform 0.3s ease;
+            display: inline-block;
+        }
+        
+        .chevron.rotated { transform: rotate(180deg); }
+        
+        .calendar-wrapper {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        
+        @media (max-width: 1100px) {
+            .calendar-wrapper { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 700px) {
+            body { padding: 16px; }
+            .glass-panel { padding: 16px; }
+            .calendar-wrapper { grid-template-columns: 1fr; gap: 12px; }
+            .form-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .form-label { text-align: left; min-width: auto; }
+            .form-input { max-width: 100%; width: 100%; }
+            .day-cell { font-size: 0.9rem; min-height: 36px; }
+            .color-dot { width: 32px; height: 32px; }
+            .year-display { font-size: 1.5rem; min-width: 90px; }
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        
+        @media (max-width: 500px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        .import-export-tabs {
+            display: flex; gap: 4px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 12px;
+        }
+        
+        .tab-btn {
+            padding: 8px 20px; border-radius: 6px;
+            font-size: 0.9rem; font-weight: 700;
+            transition: all 0.2s; background: transparent;
+            color: #666; border: none; cursor: pointer;
+        }
+        
+        .tab-btn:hover { color: #e0e0e0; background: rgba(255,255,255,0.05); }
+        .tab-btn.active { color: #6366f1; background: rgba(99, 102, 241, 0.1); }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .data-preview {
+            background: #0a0a0a; border: 1px solid #333;
+            border-radius: 8px; padding: 16px;
+            max-height: 200px; overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem; line-height: 1.5; color: #a0a0a0;
+        }
+        
+        .format-badge {
+            display: inline-block; padding: 2px 8px;
+            border-radius: 4px; font-size: 0.75rem;
+            font-weight: 700; text-transform: uppercase;
+            margin-left: 8px;
+        }
+        
+        .format-json { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
+        .format-csv { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+        .format-ical { background: rgba(234, 179, 8, 0.2); color: #facc15; }
     </style>
 </head>
 <body>
-    <div class="max-w-7xl mx-auto">
+    <div class="container">
         <!-- Header -->
-        <div class="glass-panel p-4 md:p-6 mb-4 md:mb-6 animate-in">
-            <div class="flex flex-col gap-4">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <h1 class="text-2xl md:text-4xl font-black text-white mb-1 tracking-tight">📅 Color Calendar</h1>
-                        <p class="text-gray-500 font-bold text-sm md:text-base">暗黑年历 · 点击日期标注颜色</p>
-                    </div>
-                    <button onclick="calendar.toggleSettings()" id="settingsToggleBtn" class="settings-btn px-4 py-2 rounded-lg flex items-center gap-2 text-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        <span id="settingsBtnText">设置</span>
-                    </button>
+        <div class="glass-panel mb-6 animate-in">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h1 class="text-4xl font-black text-white mb-2 tracking-tight">📅 Color Calendar</h1>
+                    <p class="text-gray-500 font-bold text-lg">暗黑年历 · 点击日期标注颜色</p>
                 </div>
-                
-                <!-- Color Palette - Compact -->
-                <div class="flex items-center gap-3 flex-wrap justify-center md:justify-start pt-2 border-t border-gray-800">
-                    <span class="text-gray-400 font-bold text-xs uppercase tracking-wider hidden md:block">颜色:</span>
-                    <div class="color-palette-container" id="colorPalette">
-                        <div class="color-dot selected" style="background: #ef4444" data-color="#ef4444" title="红色"></div>
-                        <div class="color-dot" style="background: #f97316" data-color="#f97316" title="橙色"></div>
-                        <div class="color-dot" style="background: #eab308" data-color="#eab308" title="黄色"></div>
-                        <div class="color-dot" style="background: #22c55e" data-color="#22c55e" title="绿色"></div>
-                        <div class="color-dot" style="background: #06b6d4" data-color="#06b6d4" title="青色"></div>
-                        <div class="color-dot" style="background: #3b82f6" data-color="#3b82f6" title="蓝色"></div>
-                        <div class="color-dot" style="background: #8b5cf6" data-color="#8b5cf6" title="紫色"></div>
-                    </div>
+                <button onclick="calendar.toggleSettings()" id="settingsToggleBtn" class="settings-btn">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37-2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span id="settingsBtnText">设置</span>
+                </button>
+            </div>
+            
+            <!-- Year Navigator -->
+            <div class="flex justify-center mb-4 pt-2 border-t border-gray-800">
+                <div class="year-nav">
+                    <button class="year-btn" onclick="calendar.prevYear()">‹</button>
+                    <div class="year-display" id="yearDisplay">2026</div>
+                    <button class="year-btn" onclick="calendar.nextYear()">›</button>
+                </div>
+            </div>
+            
+            <!-- Color Palette -->
+            <div class="flex items-center gap-4 pt-3 border-t border-gray-800 justify-center">
+                <span class="text-gray-400 font-bold text-sm uppercase tracking-wider">颜色:</span>
+                <div class="color-palette-container" id="colorPalette">
+                    <div class="color-dot selected" style="background: #ef4444" data-color="#ef4444" title="红色"></div>
+                    <div class="color-dot" style="background: #f97316" data-color="#f97316" title="橙色"></div>
+                    <div class="color-dot" style="background: #eab308" data-color="#eab308" title="黄色"></div>
+                    <div class="color-dot" style="background: #22c55e" data-color="#22c55e" title="绿色"></div>
+                    <div class="color-dot" style="background: #06b6d4" data-color="#06b6d4" title="青色"></div>
+                    <div class="color-dot" style="background: #3b82f6" data-color="#3b82f6" title="蓝色"></div>
+                    <div class="color-dot" style="background: #8b5cf6" data-color="#8b5cf6" title="紫色"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Settings Panel (Collapsible) -->
-        <div id="settingsPanel" class="settings-panel mb-4 md:mb-6">
-            <div class="glass-panel p-4 md:p-6 space-y-6">
-                <!-- Data Management -->
+        <!-- Settings Panel -->
+        <div id="settingsPanel" class="settings-panel mb-6">
+            <div class="glass-panel space-y-8">
+                <!-- Import/Export -->
                 <div>
-                    <div class="section-title">数据管理</div>
-                    <div class="flex gap-2 flex-wrap">
-                        <button onclick="calendar.exportData()" class="action-btn px-4 py-2 rounded-lg flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            导出 JSON
-                        </button>
-                        <label class="action-btn px-4 py-2 rounded-lg flex items-center gap-2 cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                            导入 JSON
-                            <input type="file" id="importFile" class="hidden" accept=".json" onchange="calendar.importData(this)">
-                        </label>
-                        <button onclick="calendar.clearAll()" class="btn-danger px-4 py-2 rounded-lg flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            清空数据
-                        </button>
+                    <div class="section-title">数据导入导出</div>
+                    <div class="import-export-tabs">
+                        <button class="tab-btn active" onclick="calendar.switchTab('json')">JSON <span class="format-badge format-json">推荐</span></button>
+                        <button class="tab-btn" onclick="calendar.switchTab('csv')">CSV <span class="format-badge format-csv">表格</span></button>
+                        <button class="tab-btn" onclick="calendar.switchTab('ical')">iCal <span class="format-badge format-ical">日历</span></button>
+                        <button class="tab-btn" onclick="calendar.switchTab('text')">文本</button>
+                    </div>
+                    
+                    <div id="tab-json" class="tab-content active space-y-4">
+                        <div class="flex gap-3 flex-wrap">
+                            <button onclick="calendar.exportJSON()" class="action-btn primary">导出 JSON</button>
+                            <label class="action-btn cursor-pointer">导入 JSON<input type="file" id="importFile" class="hidden" accept=".json" onchange="calendar.importJSON(this)"></label>
+                            <button onclick="calendar.copyJSON()" class="action-btn">复制</button>
+                        </div>
+                        <div class="data-preview" id="jsonPreview"></div>
+                    </div>
+                    
+                    <div id="tab-csv" class="tab-content space-y-4">
+                        <div class="flex gap-3 flex-wrap">
+                            <button onclick="calendar.exportCSV()" class="action-btn success">导出 CSV</button>
+                            <label class="action-btn cursor-pointer">导入 CSV<input type="file" id="importCSVFile" class="hidden" accept=".csv" onchange="calendar.importCSV(this)"></label>
+                            <button onclick="calendar.copyCSV()" class="action-btn">复制</button>
+                        </div>
+                        <div class="data-preview" id="csvPreview"></div>
+                    </div>
+                    
+                    <div id="tab-ical" class="tab-content space-y-4">
+                        <div class="flex gap-3 flex-wrap">
+                            <button onclick="calendar.exportICal()" class="action-btn primary">导出 .ics</button>
+                            <button onclick="calendar.copyICal()" class="action-btn">复制</button>
+                        </div>
+                        <div class="data-preview" id="icalPreview"></div>
+                    </div>
+                    
+                    <div id="tab-text" class="tab-content space-y-4">
+                        <div class="flex gap-3 flex-wrap">
+                            <button onclick="calendar.exportText()" class="action-btn">导出文本</button>
+                            <button onclick="calendar.copyText()" class="action-btn">复制</button>
+                        </div>
+                        <div class="data-preview" id="textPreview"></div>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-800">
+                        <button onclick="calendar.clearAll()" class="btn-danger">清空所有数据</button>
                     </div>
                 </div>
 
                 <!-- Gist Sync -->
-                <div class="border-t border-gray-800 pt-4">
-                    <div class="flex items-center justify-between mb-3">
+                <div class="border-t border-gray-800 pt-6">
+                    <div class="flex items-center justify-between mb-4">
                         <div class="section-title mb-0">GitHub Gist 同步</div>
-                        <div class="flex gap-1">
+                        <div class="flex gap-2">
                             <button onclick="calendar.setGistMode('anonymous')" id="modeAnonymous" class="mode-btn">匿名</button>
                             <button onclick="calendar.setGistMode('authenticated')" id="modeAuth" class="mode-btn">Token</button>
                         </div>
                     </div>
                     
-                    <!-- Anonymous Mode -->
                     <div id="anonymousPanel" class="hidden space-y-3">
-                        <div class="flex flex-col md:flex-row gap-2 md:items-center">
-                            <label class="text-sm text-gray-400 font-bold min-w-[80px]">Gist ID</label>
-                            <input type="text" id="gistId" placeholder="输入已有 Gist ID 或留空创建新的" class="flex-1">
+                        <div class="form-row">
+                            <label class="form-label">Gist ID</label>
+                            <input type="text" id="gistId" placeholder="输入已有 Gist ID 或留空创建新的" class="form-input">
                         </div>
                     </div>
                     
-                    <!-- Authenticated Mode -->
                     <div id="authPanel" class="hidden space-y-3">
-                        <div class="flex flex-col md:flex-row gap-2 md:items-center">
-                            <label class="text-sm text-gray-400 font-bold min-w-[80px]">Token</label>
-                            <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxx (需要 gist 权限)" class="flex-1">
+                        <div class="form-row">
+                            <label class="form-label">GitHub Token</label>
+                            <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxx (需要 gist 权限)" class="form-input">
                         </div>
-                        <div class="flex flex-col md:flex-row gap-2 md:items-center">
-                            <label class="text-sm text-gray-400 font-bold min-w-[80px]">Gist ID</label>
-                            <input type="text" id="gistIdAuth" placeholder="留空自动创建新 Gist" class="flex-1">
-                            <span class="text-xs text-gray-500 font-semibold">可选</span>
+                        <div class="form-row">
+                            <label class="form-label">Gist ID</label>
+                            <input type="text" id="gistIdAuth" placeholder="留空自动创建新 Gist" class="form-input">
+                            <span class="text-sm text-gray-500 font-semibold">可选</span>
                         </div>
                     </div>
                     
-                    <!-- Filename -->
-                    <div class="flex flex-col md:flex-row gap-2 md:items-center mt-3">
-                        <label class="text-sm text-gray-400 font-bold min-w-[80px]">文件名</label>
-                        <input type="text" id="gistFilename" value="calendar-data.json" class="w-full md:w-48">
+                    <div class="form-row mt-4">
+                        <label class="form-label">文件名</label>
+                        <input type="text" id="gistFilename" value="calendar-data.json" class="form-input" style="max-width: 250px;">
                     </div>
                     
-                    <!-- Actions -->
-                    <div class="flex gap-2 mt-4 flex-wrap">
-                        <button onclick="calendar.saveToGist()" class="btn-primary px-4 py-2 rounded-lg flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
-                            保存到 Gist
-                        </button>
-                        <button onclick="calendar.loadFromGist()" class="btn-secondary px-4 py-2 rounded-lg flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                            读取
-                        </button>
-                        <button onclick="calendar.openGistLink()" class="btn-secondary px-4 py-2 rounded-lg flex items-center gap-2 text-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                            打开链接
-                        </button>
+                    <div class="flex gap-3 mt-6 pl-[116px]">
+                        <button onclick="calendar.saveToGist()" class="btn-primary">保存到 Gist</button>
+                        <button onclick="calendar.loadFromGist()" class="btn-secondary">读取</button>
+                        <button onclick="calendar.openGistLink()" class="btn-secondary">打开链接</button>
                     </div>
                     
-                    <!-- Status -->
-                    <div id="gistStatus" class="hidden text-sm font-bold mt-3"></div>
+                    <div id="gistStatus" class="hidden text-sm font-bold mt-4 pl-[116px]"></div>
                     
-                    <!-- Current Gist Info -->
-                    <div id="currentGistInfo" class="hidden mt-3">
-                        <div class="current-gist-bar flex-wrap">
+                    <div id="currentGistInfo" class="hidden mt-4 pl-[116px]">
+                        <div class="current-gist-bar inline-flex">
                             <span class="text-gray-400 font-bold text-xs uppercase">当前 Gist</span>
                             <span id="currentGistId" class="gist-id-display"></span>
-                            <button onclick="calendar.copyGistUrl()" class="text-xs text-indigo-400 hover:text-indigo-300 font-bold underline ml-auto">
-                                复制链接
-                            </button>
+                            <button onclick="calendar.copyGistUrl()" class="text-xs text-indigo-400 hover:text-indigo-300 font-bold underline">复制链接</button>
                         </div>
                     </div>
                 </div>
@@ -499,37 +544,38 @@
         </div>
 
         <!-- Calendar Grid -->
-        <div id="calendarContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+        <div id="calendarContainer" class="calendar-wrapper">
             <!-- Months will be generated here -->
         </div>
 
         <!-- Stats -->
-        <div class="glass-panel p-4 md:p-6 mt-4 md:mt-6 animate-in" style="animation-delay: 0.2s">
-            <h3 class="text-lg font-black text-white mb-4 tracking-tight">年度统计</h3>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="statsContainer">
-                <!-- Stats will be generated here -->
+        <div class="glass-panel mt-6 animate-in" style="animation-delay: 0.2s">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-black text-white tracking-tight">年度统计</h3>
+                <button onclick="calendar.toggleAllMonths()" class="expand-toggle" id="expandAllBtn">展开全部月份 ›</button>
             </div>
+            <div class="stats-grid" id="statsContainer"></div>
         </div>
     </div>
 
     <script>
         class CalendarApp {
             constructor() {
-                this.currentYear = new Date().getFullYear();
+                this.today = new Date();
+                this.displayYear = this.today.getFullYear();
                 this.selectedColor = '#ef4444';
-                this.markedDates = this.loadFromLocal() || {};
+                // 多年度数据结构: {2025: {dateKey: data}, 2026: {...}}
+                this.allData = this.loadFromLocal() || {};
+                this.markedDates = this.allData[this.displayYear] || {};
                 this.colors = {
-                    '#ef4444': '红色',
-                    '#f97316': '橙色',
-                    '#eab308': '黄色',
-                    '#22c55e': '绿色',
-                    '#06b6d4': '青色',
-                    '#3b82f6': '蓝色',
-                    '#8b5cf6': '紫色'
+                    '#ef4444': '红色', '#f97316': '橙色', '#eab308': '黄色',
+                    '#22c55e': '绿色', '#06b6d4': '青色', '#3b82f6': '蓝色', '#8b5cf6': '紫色'
                 };
                 this.gistMode = 'anonymous';
                 this.currentGistId = localStorage.getItem('currentGistId') || '';
                 this.settingsOpen = false;
+                this.currentTab = 'json';
+                this.allExpanded = false;
                 
                 this.init();
             }
@@ -537,17 +583,96 @@
             init() {
                 this.renderColorPalette();
                 this.renderCalendar();
+                this.updateYearDisplay();
                 this.updateStats();
                 this.loadGistSettings();
                 this.setGistMode(this.gistMode);
+                this.updatePreviews();
                 
-                if (this.currentGistId) {
-                    this.showGistInfo(this.currentGistId);
+                if (this.currentGistId) this.showGistInfo(this.currentGistId);
+                
+                window.addEventListener('beforeunload', () => this.saveToLocal());
+            }
+
+            // Year Navigation
+            prevYear() {
+                this.displayYear--;
+                this.markedDates = this.allData[this.displayYear] || {};
+                this.renderCalendar();
+                this.updateYearDisplay();
+                this.updateStats();
+                this.updatePreviews();
+            }
+
+            nextYear() {
+                this.displayYear++;
+                this.markedDates = this.allData[this.displayYear] || {};
+                this.renderCalendar();
+                this.updateYearDisplay();
+                this.updateStats();
+                this.updatePreviews();
+            }
+
+            updateYearDisplay() {
+                document.getElementById('yearDisplay').textContent = this.displayYear;
+            }
+
+            // Month Collapse/Expand
+            toggleMonth(index) {
+                const body = document.getElementById(`month-body-${index}`);
+                const chevron = document.getElementById(`chevron-${index}`);
+                const isCollapsed = body.classList.contains('collapsed');
+                
+                if (isCollapsed) {
+                    body.classList.remove('collapsed');
+                    body.style.maxHeight = body.scrollHeight + 'px';
+                    chevron.classList.remove('rotated');
+                } else {
+                    body.classList.add('collapsed');
+                    body.style.maxHeight = '0';
+                    chevron.classList.add('rotated');
                 }
+            }
+
+            toggleAllMonths() {
+                this.allExpanded = !this.allExpanded;
+                const btn = document.getElementById('expandAllBtn');
+                btn.textContent = this.allExpanded ? '收起全部月份 ‹' : '展开全部月份 ›';
                 
-                window.addEventListener('beforeunload', () => {
-                    this.saveToLocal();
-                });
+                for (let i = 0; i < 12; i++) {
+                    const body = document.getElementById(`month-body-${i}`);
+                    const chevron = document.getElementById(`chevron-${i}`);
+                    if (!body) continue;
+                    
+                    if (this.allExpanded) {
+                        body.classList.remove('collapsed');
+                        body.style.maxHeight = 'none';
+                        chevron.classList.remove('rotated');
+                    } else {
+                        const shouldShow = this.isMonthVisible(i);
+                        if (!shouldShow) {
+                            body.classList.add('collapsed');
+                            body.style.maxHeight = '0';
+                            chevron.classList.add('rotated');
+                        } else {
+                            body.classList.remove('collapsed');
+                            body.style.maxHeight = 'none';
+                            chevron.classList.remove('rotated');
+                        }
+                    }
+                }
+            }
+
+            isMonthVisible(monthIndex) {
+                // 当前显示年份是否是今年
+                const isCurrentYear = this.displayYear === this.today.getFullYear();
+                if (!isCurrentYear) {
+                    // 非今年：默认展开1月，其他折叠（或全部折叠让用户手动展开）
+                    // 改为：非今年全部折叠，只显示月份标题
+                    return false;
+                }
+                const currentMonth = this.today.getMonth();
+                return monthIndex >= currentMonth - 1 && monthIndex <= currentMonth + 1;
             }
 
             toggleSettings() {
@@ -560,6 +685,7 @@
                     panel.classList.add('open');
                     btn.classList.add('active');
                     btnText.textContent = '收起设置';
+                    this.updatePreviews();
                 } else {
                     panel.classList.remove('open');
                     btn.classList.remove('active');
@@ -567,14 +693,226 @@
                 }
             }
 
+            switchTab(tab) {
+                this.currentTab = tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                event.target.closest('.tab-btn').classList.add('active');
+                document.getElementById(`tab-${tab}`).classList.add('active');
+                this.updatePreviews();
+            }
+
+            updatePreviews() {
+                const jsonData = JSON.stringify(this.allData, null, 2);
+                document.getElementById('jsonPreview').textContent = jsonData || '// 暂无数据';
+                
+                let csv = '年份,日期,颜色代码,颜色名称\n';
+                Object.entries(this.allData).forEach(([year, dates]) => {
+                    Object.entries(dates).forEach(([date, data]) => {
+                        const colorName = this.colors[data.color] || '未知';
+                        csv += `${year},${date},${data.color},${colorName}\n`;
+                    });
+                });
+                document.getElementById('csvPreview').textContent = csv || '// 暂无数据';
+                
+                let ical = 'BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Color Calendar//CN\n';
+                Object.entries(this.allData).forEach(([year, dates]) => {
+                    Object.entries(dates).forEach(([date, data]) => {
+                        const colorName = this.colors[data.color] || '标注';
+                        ical += `BEGIN:VEVENT\nDTSTART;VALUE=DATE:${date.replace(/-/g, '')}\nSUMMARY:${colorName}\nDESCRIPTION:颜色: ${data.color}\nEND:VEVENT\n`;
+                    });
+                });
+                ical += 'END:VCALENDAR';
+                document.getElementById('icalPreview').textContent = ical || '// 暂无数据';
+                
+                let text = `Color Calendar 数据\n`;
+                Object.entries(this.allData).sort().forEach(([year, dates]) => {
+                    text += `\n${year}年 (${Object.keys(dates).length}天):\n`;
+                    Object.entries(dates).sort().forEach(([date, data]) => {
+                        const colorName = this.colors[data.color] || '未知';
+                        text += `  ${date}  ${colorName}\n`;
+                    });
+                });
+                document.getElementById('textPreview').textContent = text || '// 暂无数据';
+            }
+
+            // Export/Import
+            exportJSON() {
+                const dataStr = JSON.stringify(this.allData, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = `calendar-all-years.json`;
+                document.body.appendChild(a); a.click();
+                document.body.removeChild(a); URL.revokeObjectURL(url);
+                this.showStatus('✓ JSON 已导出', 'success');
+            }
+
+            importJSON(input) {
+                const file = input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        this.mergeAllData(data);
+                        this.markedDates = this.allData[this.displayYear] || {};
+                        this.renderCalendar(); this.updateStats(); this.updatePreviews();
+                        this.showStatus('✓ JSON 导入成功', 'success');
+                    } catch (err) { alert('JSON 格式错误: ' + err.message); }
+                };
+                reader.readAsText(file); input.value = '';
+            }
+
+            copyJSON() {
+                navigator.clipboard.writeText(JSON.stringify(this.allData, null, 2)).then(() => {
+                    this.showStatus('✓ JSON 已复制', 'success');
+                });
+            }
+
+            exportCSV() {
+                let csv = '\ufeff年份,日期,颜色代码,颜色名称\n';
+                Object.entries(this.allData).forEach(([year, dates]) => {
+                    Object.entries(dates).sort().forEach(([date, data]) => {
+                        csv += `${year},${date},${data.color},${this.colors[data.color] || '未知'}\n`;
+                    });
+                });
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = `calendar-all-years.csv`;
+                document.body.appendChild(a); a.click();
+                document.body.removeChild(a); URL.revokeObjectURL(url);
+                this.showStatus('✓ CSV 已导出', 'success');
+            }
+
+            importCSV(input) {
+                const file = input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const lines = e.target.result.split('\n');
+                        const newData = {};
+                        for (let i = 1; i < lines.length; i++) {
+                            const line = lines[i].trim();
+                            if (!line) continue;
+                            const parts = line.split(',');
+                            if (parts.length >= 3) {
+                                const year = parts[0].trim();
+                                const date = parts[1].trim();
+                                const color = parts[2].trim();
+                                if (date.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                                    if (!newData[year]) newData[year] = {};
+                                    newData[year][date] = { color, timestamp: new Date().toISOString() };
+                                }
+                            }
+                        }
+                        this.mergeAllData(newData);
+                        this.markedDates = this.allData[this.displayYear] || {};
+                        this.renderCalendar(); this.updateStats(); this.updatePreviews();
+                        this.showStatus('✓ CSV 导入成功', 'success');
+                    } catch (err) { alert('CSV 格式错误: ' + err.message); }
+                };
+                reader.readAsText(file); input.value = '';
+            }
+
+            copyCSV() {
+                let csv = '年份,日期,颜色代码,颜色名称\n';
+                Object.entries(this.allData).forEach(([year, dates]) => {
+                    Object.entries(dates).sort().forEach(([date, data]) => {
+                        csv += `${year},${date},${data.color},${this.colors[data.color] || '未知'}\n`;
+                    });
+                });
+                navigator.clipboard.writeText(csv).then(() => this.showStatus('✓ CSV 已复制', 'success'));
+            }
+
+            exportICal() {
+                let ical = 'BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Color Calendar//CN\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\n';
+                Object.entries(this.allData).forEach(([year, dates]) => {
+                    Object.entries(dates).sort().forEach(([date, data]) => {
+                        const colorName = this.colors[data.color] || '标注';
+                        const dt = date.replace(/-/g, '');
+                        ical += `BEGIN:VEVENT\nDTSTART;VALUE=DATE:${dt}\nDTEND;VALUE=DATE:${dt}\nSUMMARY:${colorName}\nDESCRIPTION:颜色代码: ${data.color}\nUID:${dt}-colorcal@local\nEND:VEVENT\n`;
+                    });
+                });
+                ical += 'END:VCALENDAR';
+                const blob = new Blob([ical], { type: 'text/calendar;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = `calendar-all-years.ics`;
+                document.body.appendChild(a); a.click();
+                document.body.removeChild(a); URL.revokeObjectURL(url);
+                this.showStatus('✓ iCal 已导出', 'success');
+            }
+
+            copyICal() {
+                let ical = 'BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Color Calendar//CN\n';
+                Object.entries(this.allData).forEach(([year, dates]) => {
+                    Object.entries(dates).forEach(([date, data]) => {
+                        const colorName = this.colors[data.color] || '标注';
+                        ical += `BEGIN:VEVENT\nDTSTART;VALUE=DATE:${date.replace(/-/g, '')}\nSUMMARY:${colorName}\nEND:VEVENT\n`;
+                    });
+                });
+                ical += 'END:VCALENDAR';
+                navigator.clipboard.writeText(ical).then(() => this.showStatus('✓ iCal 已复制', 'success'));
+            }
+
+            exportText() {
+                let text = `Color Calendar 全年度记录\n导出时间: ${new Date().toLocaleString()}\n\n`;
+                Object.entries(this.allData).sort().forEach(([year, dates]) => {
+                    text += `${year}年 — ${Object.keys(dates).length}天\n`;
+                    const byMonth = {};
+                    Object.entries(dates).sort().forEach(([date, data]) => {
+                        const m = date.substring(0, 7);
+                        if (!byMonth[m]) byMonth[m] = [];
+                        byMonth[m].push({date, ...data});
+                    });
+                    Object.entries(byMonth).forEach(([m, days]) => {
+                        text += `  ${m}月 (${days.length}天):\n`;
+                        days.forEach(d => {
+                            text += `    ${d.date}  ${this.colors[d.color] || '未知'}\n`;
+                        });
+                    });
+                    text += '\n';
+                });
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = `calendar-all-years.txt`;
+                document.body.appendChild(a); a.click();
+                document.body.removeChild(a); URL.revokeObjectURL(url);
+                this.showStatus('✓ 文本已导出', 'success');
+            }
+
+            copyText() {
+                let text = '';
+                Object.entries(this.allData).sort().forEach(([year, dates]) => {
+                    text += `${year}年: ${Object.keys(dates).length}天\n`;
+                    Object.entries(dates).sort().forEach(([date, data]) => {
+                        text += `  ${date} ${this.colors[data.color] || '未知'}\n`;
+                    });
+                });
+                navigator.clipboard.writeText(text).then(() => this.showStatus('✓ 文本已复制', 'success'));
+            }
+
+            mergeAllData(newData) {
+                Object.entries(newData).forEach(([year, dates]) => {
+                    if (!this.allData[year]) this.allData[year] = {};
+                    Object.entries(dates).forEach(([date, data]) => {
+                        if (!this.allData[year][date] || new Date(data.timestamp) > new Date(this.allData[year][date].timestamp)) {
+                            this.allData[year][date] = data;
+                        }
+                    });
+                });
+            }
+
             setGistMode(mode) {
                 this.gistMode = mode;
                 document.getElementById('modeAnonymous').classList.toggle('active', mode === 'anonymous');
                 document.getElementById('modeAuth').classList.toggle('active', mode === 'authenticated');
-                
                 document.getElementById('anonymousPanel').classList.toggle('hidden', mode !== 'anonymous');
                 document.getElementById('authPanel').classList.toggle('hidden', mode !== 'authenticated');
-                
                 if (mode === 'anonymous') {
                     document.getElementById('gistId').value = document.getElementById('gistIdAuth').value;
                 } else {
@@ -605,20 +943,34 @@
                     monthDiv.className = 'month-card animate-in';
                     monthDiv.style.animationDelay = `${index * 0.03}s`;
                     
-                    const firstDay = new Date(this.currentYear, index, 1);
-                    const lastDay = new Date(this.currentYear, index + 1, 0);
+                    const isVisible = this.isMonthVisible(index) || this.allExpanded;
+                    const isCurrentYear = this.displayYear === this.today.getFullYear();
+                    const isCurrentMonth = isCurrentYear && index === this.today.getMonth();
+                    
+                    const firstDay = new Date(this.displayYear, index, 1);
+                    const lastDay = new Date(this.displayYear, index + 1, 0);
                     const daysInMonth = lastDay.getDate();
                     const startingDay = firstDay.getDay();
                     
+                    // Month header (always visible, clickable to expand)
                     let html = `
-                        <div class="flex justify-between items-center mb-3">
-                            <h2 class="month-title">${month}</h2>
-                            <span class="text-xs text-gray-600 font-bold">${this.currentYear}</span>
+                        <div class="month-header" onclick="calendar.toggleMonth(${index})">
+                            <div class="flex items-center gap-3">
+                                <h2 class="${isCurrentMonth ? 'month-title' : 'month-title-small'}">${month}</h2>
+                                ${isCurrentMonth ? '<span class="text-xs bg-indigo-600 text-white px-2 py-0.5 rounded font-bold">本月</span>' : ''}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-gray-600 font-bold">${this.displayYear}</span>
+                                <svg id="chevron-${index}" class="chevron w-5 h-5 text-gray-600 ${isVisible ? '' : 'rotated'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
                         </div>
-                        <div class="calendar-grid mb-1">
-                            ${weekDays.map(day => `<div class="weekday-header">${day}</div>`).join('')}
-                        </div>
-                        <div class="calendar-grid">
+                        <div id="month-body-${index}" class="month-body ${isVisible ? '' : 'collapsed'}" style="${isVisible ? '' : 'max-height: 0;'}">
+                            <div class="calendar-grid mb-2">
+                                ${weekDays.map(day => `<div class="weekday-header">${day}</div>`).join('')}
+                            </div>
+                            <div class="calendar-grid">
                     `;
                     
                     for (let i = 0; i < startingDay; i++) {
@@ -626,12 +978,10 @@
                     }
                     
                     for (let day = 1; day <= daysInMonth; day++) {
-                        const dateKey = `${this.currentYear}-${String(index + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                        const dateKey = `${this.displayYear}-${String(index + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                         const marked = this.markedDates[dateKey];
                         
-                        let style = '';
-                        let textColor = 'color: #a0a0a0;';
-                        let indicator = '';
+                        let style = ''; let textColor = 'color: #a0a0a0;'; let indicator = '';
                         
                         if (marked) {
                             style = `background-color: ${marked.color}; border-color: ${marked.color};`;
@@ -639,15 +989,19 @@
                             indicator = '<div class="marked-indicator"></div>';
                         }
                         
+                        // 今天高亮
+                        const isToday = isCurrentYear && isCurrentMonth && day === this.today.getDate();
+                        const todayBorder = isToday ? 'box-shadow: 0 0 0 2px #6366f1;' : '';
+                        
                         html += `
-                            <div class="day-cell" style="${style} ${textColor}" onclick="calendar.toggleDate('${dateKey}')" data-date="${dateKey}">
+                            <div class="day-cell" style="${style} ${textColor} ${todayBorder}" onclick="calendar.toggleDate('${dateKey}')" data-date="${dateKey}">
                                 ${day}
                                 ${indicator}
                             </div>
                         `;
                     }
                     
-                    html += '</div>';
+                    html += '</div></div>';
                     monthDiv.innerHTML = html;
                     container.appendChild(monthDiv);
                 });
@@ -662,43 +1016,80 @@
                         timestamp: new Date().toISOString()
                     };
                 }
+                this.allData[this.displayYear] = this.markedDates;
                 this.renderCalendar();
                 this.updateStats();
                 this.saveToLocal();
+                this.updatePreviews();
             }
 
             updateStats() {
                 const stats = {};
                 Object.values(this.colors).forEach(color => stats[color] = 0);
-                stats['未标注'] = 0;
-                
                 let totalMarked = 0;
+                
                 Object.values(this.markedDates).forEach(item => {
                     const colorName = this.colors[item.color];
-                    if (colorName) {
-                        stats[colorName]++;
-                        totalMarked++;
-                    }
+                    if (colorName) { stats[colorName]++; totalMarked++; }
                 });
                 
                 const container = document.getElementById('statsContainer');
-                const totalDays = 365 + (this.isLeapYear(this.currentYear) ? 1 : 0);
-                stats['未标注'] = totalDays - totalMarked;
+                const totalDays = 365 + (this.isLeapYear(this.displayYear) ? 1 : 0);
+                const unmarked = totalDays - totalMarked;
                 
-                container.innerHTML = Object.entries(stats).map(([color, count]) => {
-                    const colorCode = Object.keys(this.colors).find(key => this.colors[key] === color) || '#374151';
-                    const isUnmarked = color === '未标注';
-                    return `
+                // 2行: 第1行 7色, 第2行 未标注 + 总计 + 占比
+                let html = '';
+                
+                // 第一行: 7种颜色
+                Object.entries(this.colors).forEach(([code, name]) => {
+                    const count = stats[name] || 0;
+                    html += `
                         <div class="stat-card">
-                            <div class="w-4 h-4 rounded-full flex-shrink-0 ${isUnmarked ? 'bg-gray-800 border border-gray-700' : ''}" 
-                                 style="${!isUnmarked ? `background-color: ${colorCode}; box-shadow: 0 0 8px ${colorCode}40;` : ''}"></div>
+                            <div class="w-4 h-4 rounded-full flex-shrink-0" style="background-color: ${code}; box-shadow: 0 0 8px ${code}50;"></div>
                             <div>
-                                <div class="text-xs text-gray-500 font-bold uppercase">${color}</div>
+                                <div class="text-xs text-gray-500 font-bold">${name}</div>
                                 <div class="text-xl font-black text-white">${count}<span class="text-xs text-gray-600 ml-1">天</span></div>
                             </div>
                         </div>
                     `;
-                }).join('');
+                });
+                
+                // 第二行: 未标注、总计、占比、跨年度总计
+                const allYearsTotal = Object.values(this.allData).reduce((sum, d) => sum + Object.keys(d).length, 0);
+                const percent = totalDays > 0 ? Math.round((totalMarked / totalDays) * 100) : 0;
+                
+                html += `
+                    <div class="stat-card">
+                        <div class="w-4 h-4 rounded-full bg-gray-800 border border-gray-700 flex-shrink-0"></div>
+                        <div>
+                            <div class="text-xs text-gray-500 font-bold">未标注</div>
+                            <div class="text-xl font-black text-white">${unmarked}<span class="text-xs text-gray-600 ml-1">天</span></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="w-4 h-4 rounded-full bg-indigo-600 flex-shrink-0"></div>
+                        <div>
+                            <div class="text-xs text-gray-500 font-bold">已标注</div>
+                            <div class="text-xl font-black text-white">${totalMarked}<span class="text-xs text-gray-600 ml-1">天</span></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="w-4 h-4 rounded-full bg-emerald-600 flex-shrink-0"></div>
+                        <div>
+                            <div class="text-xs text-gray-500 font-bold">完成率</div>
+                            <div class="text-xl font-black text-white">${percent}<span class="text-xs text-gray-600 ml-1">%</span></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="w-4 h-4 rounded-full bg-amber-600 flex-shrink-0"></div>
+                        <div>
+                            <div class="text-xs text-gray-500 font-bold">历年总计</div>
+                            <div class="text-xl font-black text-white">${allYearsTotal}<span class="text-xs text-gray-600 ml-1">天</span></div>
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
             }
 
             isLeapYear(year) {
@@ -706,7 +1097,7 @@
             }
 
             saveToLocal() {
-                localStorage.setItem('calendarData', JSON.stringify(this.markedDates));
+                localStorage.setItem('calendarData', JSON.stringify(this.allData));
             }
 
             loadFromLocal() {
@@ -714,48 +1105,15 @@
                 return data ? JSON.parse(data) : null;
             }
 
-            exportData() {
-                const dataStr = JSON.stringify(this.markedDates, null, 2);
-                const blob = new Blob([dataStr], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `calendar-${this.currentYear}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                this.showStatus('✓ 已导出文件', 'success');
-            }
-
-            importData(input) {
-                const file = input.files[0];
-                if (!file) return;
-                
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    try {
-                        const data = JSON.parse(e.target.result);
-                        this.markedDates = data;
-                        this.renderCalendar();
-                        this.updateStats();
-                        this.saveToLocal();
-                        this.showStatus('✓ 导入成功', 'success');
-                    } catch (err) {
-                        alert('文件格式错误');
-                    }
-                };
-                reader.readAsText(file);
-                input.value = '';
-            }
-
             clearAll() {
-                if (confirm('确定清空所有标注？')) {
+                if (confirm('确定清空所有年份的数据？此操作不可恢复。')) {
+                    this.allData = {};
                     this.markedDates = {};
                     this.renderCalendar();
                     this.updateStats();
                     this.saveToLocal();
-                    this.showStatus('✓ 已清空', 'success');
+                    this.updatePreviews();
+                    this.showStatus('✓ 已清空所有数据', 'success');
                 }
             }
 
@@ -767,9 +1125,7 @@
                     filename: document.getElementById('gistFilename').value
                 };
                 localStorage.setItem('gistSettings', JSON.stringify(settings));
-                if (this.currentGistId) {
-                    localStorage.setItem('currentGistId', this.currentGistId);
-                }
+                if (this.currentGistId) localStorage.setItem('currentGistId', this.currentGistId);
             }
 
             loadGistSettings() {
@@ -785,10 +1141,9 @@
             }
 
             getGistId() {
-                const id = this.gistMode === 'anonymous' 
+                return this.gistMode === 'anonymous' 
                     ? document.getElementById('gistId').value.trim()
                     : document.getElementById('gistIdAuth').value.trim();
-                return id;
             }
 
             showGistInfo(gistId) {
@@ -801,11 +1156,7 @@
             showStatus(message, type = 'info') {
                 const status = document.getElementById('gistStatus');
                 status.classList.remove('hidden');
-                const colors = {
-                    info: 'text-blue-400',
-                    success: 'text-green-400',
-                    error: 'text-red-400'
-                };
+                const colors = { info: 'text-blue-400', success: 'text-green-400', error: 'text-red-400' };
                 status.className = `text-sm font-bold ${colors[type] || colors.info}`;
                 status.textContent = message;
                 setTimeout(() => status.classList.add('hidden'), 3000);
@@ -818,19 +1169,16 @@
                 const filename = document.getElementById('gistFilename').value || 'calendar-data.json';
                 
                 if (this.gistMode === 'authenticated' && !token) {
-                    alert('请填写 GitHub Token');
-                    return;
+                    alert('请填写 GitHub Token'); return;
                 }
 
                 this.showStatus('保存中...', 'info');
 
-                const content = JSON.stringify(this.markedDates, null, 2);
+                const content = JSON.stringify(this.allData, null, 2);
                 const body = {
                     description: `Color Calendar - ${new Date().toLocaleDateString()}`,
                     public: this.gistMode === 'anonymous',
-                    files: {
-                        [filename]: { content: content }
-                    }
+                    files: { [filename]: { content: content } }
                 };
 
                 try {
@@ -843,11 +1191,7 @@
                     };
                     if (token) headers['Authorization'] = `token ${token}`;
 
-                    const res = await fetch(url, {
-                        method: method,
-                        headers: headers,
-                        body: JSON.stringify(body)
-                    });
+                    const res = await fetch(url, { method, headers, body: JSON.stringify(body) });
 
                     if (res.ok) {
                         const data = await res.json();
@@ -855,7 +1199,7 @@
                         document.getElementById('gistId').value = data.id;
                         document.getElementById('gistIdAuth').value = data.id;
                         this.saveGistSettings();
-                        this.showStatus(gistId ? '✓ 已更新' : '✓ 已创建', 'success');
+                        this.showStatus(gistId ? '✓ 已更新 Gist' : '✓ 已创建 Gist', 'success');
                     } else {
                         const err = await res.json();
                         throw new Error(err.message);
@@ -869,10 +1213,7 @@
                 const gistId = this.getGistId();
                 const filename = document.getElementById('gistFilename').value || 'calendar-data.json';
                 
-                if (!gistId) {
-                    alert('请填写 Gist ID');
-                    return;
-                }
+                if (!gistId) { alert('请填写 Gist ID'); return; }
 
                 this.showStatus('读取中...', 'info');
 
@@ -886,10 +1227,9 @@
                         const file = data.files[filename];
                         if (!file) throw new Error('文件不存在');
                         
-                        this.markedDates = JSON.parse(file.content);
-                        this.renderCalendar();
-                        this.updateStats();
-                        this.saveToLocal();
+                        this.mergeAllData(JSON.parse(file.content));
+                        this.markedDates = this.allData[this.displayYear] || {};
+                        this.renderCalendar(); this.updateStats(); this.updatePreviews();
                         this.showGistInfo(gistId);
                         this.showStatus('✓ 读取成功', 'success');
                     } else {
@@ -903,10 +1243,7 @@
 
             openGistLink() {
                 const gistId = this.currentGistId || this.getGistId();
-                if (!gistId) {
-                    alert('没有 Gist ID');
-                    return;
-                }
+                if (!gistId) { alert('没有 Gist ID'); return; }
                 window.open(`https://gist.github.com/${gistId}`, '_blank');
             }
 
@@ -914,7 +1251,7 @@
                 const gistId = this.currentGistId || this.getGistId();
                 if (!gistId) return;
                 navigator.clipboard.writeText(`https://gist.github.com/${gistId}`).then(() => {
-                    this.showStatus('✓ 已复制', 'success');
+                    this.showStatus('✓ 链接已复制', 'success');
                 });
             }
         }
