@@ -1156,18 +1156,51 @@
                 this.showStatus('读取中...', 'info');
 
                 try {
-                    const res = await fetch(`https://api.github.com/gists/${gistId}`, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
-                    if (res.ok) {
-                        const data = await res.json();
-                        const file = data.files[filename];
-                        if (!file) throw new Error('文件不存在');
-                        this.mergeAllData(JSON.parse(file.content));
-                        this.markedDates = this.allData[this.displayYear] || {};
-                        this.renderCalendar(); this.updateStats();
-                        this.showGistInfo(gistId);
-                        this.showStatus('✓ 读取成功', 'success');
-                    } else { throw new Error((await res.json()).message); }
-                } catch (err) { this.showStatus('✗ ' + err.message, 'error'); }
+                    const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+                        headers: { 'Accept': 'application/vnd.github.v3+json' }
+                    });
+
+                    if (!res.ok) {
+                        const err = await res.json().catch(() => ({}));
+                        throw new Error(err.message || `HTTP ${res.status}`);
+                    }
+
+                    const data = await res.json();
+                    const file = data.files[filename];
+                    if (!file) throw new Error(`Gist 中不存在文件 ${filename}`);
+
+                    // Gist 文件内容可能被截断，必要时重新拉取 raw_url
+                    let content = file.content;
+                    if (file.truncated && file.raw_url) {
+                        const rawRes = await fetch(file.raw_url);
+                        if (!rawRes.ok) throw new Error('拉取完整文件失败');
+                        content = await rawRes.text();
+                    }
+
+                    let remote;
+                    try {
+                        remote = JSON.parse(content);
+                    } catch {
+                        throw new Error('Gist 文件内容不是合法 JSON');
+                    }
+                    if (typeof remote !== 'object' || remote === null || Array.isArray(remote)) {
+                        throw new Error('Gist 数据格式不正确（应为按年份的对象）');
+                    }
+
+                    // 关键：直接覆盖，而不是 mergeAllData
+                    this.allData = remote;
+                    this.markedDates = this.allData[this.displayYear] || {};
+
+                    // 关键：覆盖后写回本地，否则刷新又回到旧数据
+                    this.saveToLocal();
+
+                    this.renderCalendar();
+                    this.updateStats();
+                    this.showGistInfo(gistId);
+                    this.showStatus('✓ 读取成功（已覆盖本地数据）', 'success');
+                } catch (err) {
+                    this.showStatus('✗ ' + err.message, 'error');
+                }
             }
 
             openGistLink() {
