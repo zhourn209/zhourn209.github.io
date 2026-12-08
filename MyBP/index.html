@@ -19,11 +19,12 @@ button,.filebtn{border:0;border-radius:9px;padding:9px 13px;background:var(--blu
 </style></head><body><div class="wrap">
 <header class="top"><div><div class="brand">🩺 每日血压记录</div><div class="sub">本地自动保存 · 可同步 GitHub Gist · 数据由你掌控</div></div><div class="stats"><div class="stat"><b id="total">0</b><span>总记录数</span></div><div class="stat"><b id="todayCount">0</b><span>今日记录数</span></div></div></header>
 <section class="card"><h2>📌 参考范围 <span class="hint">仅作记录提示，不替代医生诊断</span></h2><div class="guides">
-<div class="guide"><strong>🩺 血压</strong>正常 &lt;120/80<br>1级 130–139/80–89<br>2级 ≥140/90</div>
-<div class="guide"><strong>❤️ 心率</strong>60–100 bpm<br>56岁↑男性参考 60–90</div>
+<div class="guide"><strong>🩺 血压（中国2024指南·诊室）</strong>正常 &lt;120/80<br>正常高值 120–139/80–89<br>高血压 ≥140/90</div>
+<div class="guide"><strong>🏠 家庭自测血压</strong>正常 &lt;135/85<br>≥135/85 为偏高<br>（连续5–7天平均）</div>
+<div class="guide"><strong>❤️ 心率</strong>成人正常 60–100 bpm<br>静息偏快 &gt;90 提示</div>
 <div class="guide"><strong>📉 脉压差</strong>正常 30–50<br>&lt;30 偏低 · &gt;50 偏高</div>
 <div class="guide"><strong>🔄 双臂差</strong>收缩压差 &gt;10 mmHg<br>需注意（需记录另一臂）</div>
-</div><div class="small" style="margin-top:8px">提示：你提供的分级文字按原样显示；血压分级在不同指南中可能略有差异。</div></section>
+</div><div class="small" style="margin-top:8px">提示：分级依据《中国高血压防治指南（2024年修订版）》；表格中家庭自测血压 ≥135/85 mmHg 标红提示，仅作记录参考，不替代医生诊断。</div></section>
 <section class="card"><h2>✍️ 新增测量 <span class="hint">保存后自动更新本机数据</span></h2>
 <div class="formgrid">
 <div class="field"><label>日期</label><input type="date" id="date"></div><div class="field"><label>录入时间</label><input type="time" id="time"></div>
@@ -64,7 +65,7 @@ document.querySelectorAll('.day').forEach(el=>el.classList.toggle('active',el.da
 }
 function dayButton(d){const marked=!!db._markedDates[d];return `<div class="day ${marked?'marked':''}" data-date="${d}" onclick="selectDay('${d}')"><div class="d1">${dayName(d)} ${marked?'🔴':''}</div><div class="d2">${db[d].length} 条记录</div></div>`}
 function selectDay(d){selectedDate=d;document.getElementById('date').value=d;render()}
-function table(rows){if(!rows.length)return '<div class="muted" style="padding:12px">这一天暂无记录</div>';return `<table><thead><tr><th>录入时间</th><th>血压</th><th>心率</th><th>脉压差</th><th>备注</th><th>操作</th></tr></thead><tbody>${rows.map(r=>{const p=pp(r);return `<tr><td>${esc(r.time)}</td><td class="bp"><span class="${r.sys>=130||r.dia>=80?'abn':''}">${r.sys}/${r.dia}</span></td><td class="${r.hr<60||r.hr>90?'abn':''}">${r.hr}</td><td class="${p<30||p>50?'abn':''}">${p}</td><td class="remark">${esc(r.remark)}</td><td><button class="danger del" onclick="delRecord('${selectedDate}','${r.id}')">删除</button></td></tr>`}).join('')}</tbody></table>`}
+function table(rows){if(!rows.length)return '<div class="muted" style="padding:12px">这一天暂无记录</div>';return `<table><thead><tr><th>录入时间</th><th>血压</th><th>心率</th><th>脉压差</th><th>备注</th><th>操作</th></tr></thead><tbody>${rows.map(r=>{const p=pp(r);return `<tr><td>${esc(r.time)}</td><td class="bp"><span class="${r.sys>=135||r.dia>=85?'abn':''}">${r.sys}/${r.dia}</span></td><td class="${r.hr<60||r.hr>90?'abn':''}">${r.hr}</td><td class="${p<30||p>50?'abn':''}">${p}</td><td class="remark">${esc(r.remark)}</td><td><button class="danger del" onclick="delRecord('${selectedDate}','${r.id}')">删除</button></td></tr>`}).join('')}</tbody></table>`}
 function delRecord(d,id){if(!confirm('确定删除这条记录？'))return;db[d]=(db[d]||[]).filter(x=>x.id!==id);if(!db[d].length)delete db[d];persist()}
 document.getElementById('date').value=selectedDate;document.getElementById('time').value=new Date().toTimeString().slice(0,5);
 document.getElementById('sys').addEventListener('input',preview);document.getElementById('dia').addEventListener('input',preview);
@@ -88,3 +89,4 @@ document.getElementById('saveGist').onclick=async()=>{statusEl.textContent='正�
 document.getElementById('downloadGist').onclick=async()=>{statusEl.textContent='正在从 Gist 下载…';saveSettings();try{if(!gistEl.value.trim())throw Error('请先填写 Gist ID');const g=await gh('/gists/'+encodeURIComponent(gistEl.value.trim())),filename=nameEl.value.trim()||'blood-pressure.json',file=g.files[filename]||Object.values(g.files).find(f=>f.filename.endsWith('.json'));if(!file)throw Error('该 Gist 中没有找到 JSON 文件');let remote=JSON.parse(file.content);if(file.truncated&&file.raw_url){const raw=await fetch(file.raw_url);remote=JSON.parse(await raw.text())}const normalized=normalize(remote),n=Object.keys(normalized).filter(k=>k!=='_markedDates').reduce((s,k)=>s+normalized[k].length,0);if(!confirm(`Gist 中有 ${n} 条记录。确定用云端数据覆盖当前本机数据吗？建议先导出备份。`))return;db=normalized;selectedDate=dates()[0]||localDate();persist();statusEl.textContent='✓ Gist 数据下载并载入完成：'+n+' 条记录。'}catch(e){statusEl.textContent='✕ 下载失败：'+e.message}};
 render();
 </script></body></html>
+<!-- （注：内容由AI生成） -->
